@@ -1,0 +1,178 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Wayback Time Machine</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #1b1c1f;
+    --panel: #232427;
+    --border: #34363a;
+    --text: #e9e9ec;
+    --muted: #9a9ba1;
+    --accent: #4f8cff;
+    --accent-text: #ffffff;
+    --disabled: #3a3b3f;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f6f6f8;
+      --panel: #ffffff;
+      --border: #e1e2e5;
+      --text: #1c1d20;
+      --muted: #6b6c72;
+      --disabled: #eceef1;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    width: 340px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  header .title {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  header .site {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #status {
+    padding: 24px 16px;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: center;
+  }
+  #status.error { color: #ff7a7a; }
+  #calendarWrap {
+    padding: 12px 14px 16px;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .nav button {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .nav button:hover { border-color: var(--accent); }
+  .nav button:disabled { opacity: 0.35; cursor: default; }
+  .monthYear {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .monthYear select {
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 6px;
+  }
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+  .day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    border-radius: 6px;
+    color: var(--muted);
+  }
+  .day.empty { visibility: hidden; }
+  .day.has {
+    background: var(--accent);
+    color: var(--accent-text);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .day.has:hover { filter: brightness(1.12); }
+  .day.today {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  .legend {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legend .dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .count {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="title">Wayback Time Machine</div>
+    <div class="site" id="siteLabel">Loading current tab…</div>
+  </header>
+  <div id="status">Looking up snapshots…</div>
+  <div id="calendarWrap" hidden>
+    <div class="nav">
+      <button id="prevMonth" title="Previous month">‹</button>
+      <div class="monthYear">
+        <span id="monthLabel"></span>
+        <select id="yearSelect"></select>
+      </div>
+      <button id="nextMonth" title="Next month">›</button>
+    </div>
+    <div class="weekdays">
+      <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+    </div>
+    <div class="grid" id="dayGrid"></div>
+    <div class="count" id="snapshotCount"></div>
+    <div class="legend"><span class="dot"></span> snapshot available — click a date to open it</div>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Wayback Time Machine",
+  "version": "1.0.0",
+  "description": "Pick a date from a calendar and jump the current site back to that point in time via the Wayback Machine.",
+  "action": {
+    "default_popup": "index.htm",
+    "default_title": "Wayback Time Machine"
+  },
+  "permissions": ["activeTab"],
+  "host_permissions": ["https://web.archive.org/*", "https://archive.org/*"]
+}
