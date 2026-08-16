@@ -1,0 +1,69 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Wayback Time Machine — popup preview</title>
+    <style>
+      /* Renders the real popup (../index.htm) outside the extension, with the
+         chrome.* APIs it depends on stubbed. Nothing here is duplicated markup —
+         the popup is fetched at runtime, so this preview can't drift from it. */
+      html, body { margin: 0; background: #16181d; }
+      #frame { width: 360px; height: 520px; border: 0; display: block; }
+    </style>
+  </head>
+  <body>
+    <iframe id="frame"></iframe>
+    <script>
+      /* Pretend the user is sitting on a real, archivable page. */
+      const FAKE_TAB = { id: 1, url: "https://www.nasa.gov/", title: "NASA" };
+
+      /* The CDX endpoint is genuinely reachable, but it's slow enough that a
+         screenshot run races its 10s AbortController. Seeding the response keeps
+         the preview deterministic: [["timestamp"], ["20260728…"], …], already
+         collapsed to one row per day the way `collapse=timestamp:8` returns it. */
+      const rows = [["timestamp"]];
+      const pad = (n) => String(n).padStart(2, "0");
+      for (let y = 2009; y <= 2026; y++) {
+        for (let m = 1; m <= 12; m++) {
+          if (y === 2026 && m > 7) break;
+          // Dense in the most recent month so the calendar lands on a full grid.
+          const days = y === 2026 && m === 7 ? 26 : 3 + ((y + m) % 4);
+          for (let d = 1; d <= days; d++) {
+            const day = y === 2026 && m === 7 ? d : 1 + ((d * 7 + m) % 27);
+            rows.push([`${y}${pad(m)}${pad(day)}${pad((d * 3) % 24)}0000`]);
+          }
+        }
+      }
+
+      const STUB = `
+        const CDX = ${JSON.stringify(rows)};
+        const realFetch = window.fetch.bind(window);
+        window.fetch = (url, opts) =>
+          String(url).includes("web.archive.org/cdx")
+            ? Promise.resolve(new Response(JSON.stringify(CDX), {
+                status: 200, headers: { "Content-Type": "application/json" },
+              }))
+            : realFetch(url, opts);
+
+        window.chrome = {
+          tabs: {
+            query:  async () => [${JSON.stringify(FAKE_TAB)}],
+            create: async () => {},
+          },
+          runtime: { getURL: (p) => p, lastError: null },
+        };
+      `;
+
+      (async () => {
+        const html = await (await fetch("../index.htm")).text();
+        /* <base> makes the popup's relative css/js resolve against the project
+           root; the stub must run before any of the popup's own scripts. */
+        const injected = html.replace(
+          /<head([^>]*)>/i,
+          `<head$1><base href="../"><script>${STUB}<\/script>`
+        );
+        document.getElementById("frame").srcdoc = injected;
+      })();
+    </script>
+  </body>
+</html>
